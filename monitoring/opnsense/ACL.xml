@@ -1,0 +1,8 @@
+<acl>
+    <page-homelab-unbound-stats>
+        <name>Homelab: Unbound statistics (single read-only request)</name>
+        <patterns>
+            <pattern>api/unbound/diagnostics/stats</pattern>
+        </patterns>
+    </page-homelab-unbound-stats>
+</acl>

@@ -1,0 +1,166 @@
+name: monitoring
+
+x-hardening: &hardening
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  labels:
+    com.centurylinklabs.watchtower.enable: "false"
+
+services:
+  prometheus:
+    <<: *hardening
+    image: prom/prometheus:v3.17.0
+    container_name: prometheus
+    user: "1000:1000"
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=90d
+      - --storage.tsdb.retention.size=40GB
+      - --web.enable-remote-write-receiver
+      - --web.enable-lifecycle
+    ports:
+      - 9090:9090
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - /srv/monitoring/prometheus:/prometheus
+    networks: [default, proxynet]
+
+  loki:
+    <<: *hardening
+    image: grafana/loki:3.7.11
+    container_name: loki
+    user: "1000:1000"
+    command: -config.file=/etc/loki/loki.yml
+    ports:
+      - 3100:3100
+    volumes:
+      - ./loki.yml:/etc/loki/loki.yml:ro
+      - /srv/monitoring/loki:/loki
+
+  postgres:
+    <<: *hardening
+    image: postgres:18.7-alpine
+    container_name: postgres
+    user: "1000:1000"
+    environment:
+      POSTGRES_DB: grafana
+      POSTGRES_USER: grafana
+      POSTGRES_PASSWORD_FILE: /secrets/postgres_password
+    volumes:
+      - /srv/monitoring/postgres:/var/lib/postgresql
+      - ./secrets/postgres_password:/secrets/postgres_password:ro
+    tmpfs:
+      - /var/run/postgresql
+      - /tmp
+    shm_size: 128m
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "grafana", "-d", "grafana"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  postgres-exporter:
+    <<: *hardening
+    image: prometheuscommunity/postgres-exporter:v0.21.1
+    container_name: postgres-exporter
+    user: "1000:1000"
+    environment:
+      DATA_SOURCE_URI: postgres:5432/grafana?sslmode=disable
+      DATA_SOURCE_USER: grafana
+      DATA_SOURCE_PASS_FILE: /secrets/postgres_password
+    volumes:
+      - ./secrets/postgres_password:/secrets/postgres_password:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  grafana:
+    <<: *hardening
+    image: grafana/grafana:13.4.0
+    container_name: grafana
+    user: "1000:1000"
+    ports:
+      - 3030:3000
+    environment:
+      GF_DATABASE_TYPE: postgres
+      GF_DATABASE_HOST: postgres:5432
+      GF_DATABASE_NAME: grafana
+      GF_DATABASE_USER: grafana
+      GF_DATABASE_PASSWORD__FILE: /secrets/postgres_password
+      GF_SECURITY_SECRET_KEY__FILE: /secrets/grafana_secret_key
+      GF_SECURITY_COOKIE_SECURE: "true"
+      GF_SERVER_ROOT_URL: https://grafana.calegaro.net
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+      GF_LOG_MODE: console
+      GF_METRICS_ENABLED: "true"
+    volumes:
+      - /srv/monitoring/grafana:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./secrets/postgres_password:/secrets/postgres_password:ro
+      - ./secrets/grafana_secret_key:/secrets/grafana_secret_key:ro
+      - ./secrets/influxdb_grafana_token:/secrets/influxdb_grafana_token:ro
+    tmpfs:
+      - /tmp
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [default, proxynet]
+
+  opnsense-exporter:
+    <<: *hardening
+    image: ghcr.io/athennamind/opnsense-exporter:0.0.20
+    container_name: opnsense-exporter
+    user: "1000:1000"
+    command:
+      - --opnsense.protocol=https
+      # must match the router certificate's name
+      - --opnsense.address=OPNsense.internal
+      - --exporter.instance-label=opnsense
+      - --web.listen-address=:8080
+      # unused features, and ones that would need broader API permissions
+      - --exporter.disable-cron-table
+      - --exporter.disable-firmware
+      - --exporter.disable-unbound
+      - --exporter.disable-wireguard
+      - --exporter.disable-openvpn
+      - --exporter.disable-ipsec
+      - --exporter.disable-kea-dhcpv4
+      - --exporter.disable-kea-dhcpv6
+      - --exporter.disable-carp
+    environment:
+      OPS_API_KEY_FILE: /secrets/api_key
+      OPS_API_SECRET_FILE: /secrets/api_secret
+      SSL_CERT_FILE: /certs/opnsense.pem
+    volumes:
+      - ./secrets/api_key:/secrets/api_key:ro
+      - ./secrets/api_secret:/secrets/api_secret:ro
+      - ./certs:/certs:ro
+    extra_hosts:
+      - "OPNsense.internal:192.168.1.1"
+
+  # DNS cache statistics, which opnsense-exporter does not collect
+  json-exporter:
+    <<: *hardening
+    image: quay.io/prometheuscommunity/json-exporter:v0.8.0
+    container_name: json-exporter
+    user: "1000:1000"
+    command:
+      - --config.file=/etc/json-exporter.yml
+    volumes:
+      - ./json-exporter.yml:/etc/json-exporter.yml:ro
+      - ./secrets/api_key:/secrets/api_key:ro
+      - ./secrets/api_secret:/secrets/api_secret:ro
+      - ./certs:/certs:ro
+    extra_hosts:
+      - "OPNsense.internal:192.168.1.1"
+
+networks:
+  proxynet:
+    external: true

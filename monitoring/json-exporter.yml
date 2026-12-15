@@ -1,0 +1,44 @@
+# Reads Unbound statistics from the OPNsense API.
+# /probe sends these credentials to whatever target it is given: keep it unpublished.
+modules:
+  unbound:
+    http_client_config:
+      basic_auth:
+        username_file: /secrets/api_key
+        password_file: /secrets/api_secret
+      tls_config:
+        ca_file: /certs/opnsense.pem
+      follow_redirects: false
+    metrics:
+      - name: unbound_queries_total
+        path: '{ .data.total.num.queries }'
+        valuetype: counter
+        help: DNS queries received
+      - name: unbound_cache_hits_total
+        path: '{ .data.total.num.cachehits }'
+        valuetype: counter
+        help: Queries answered from cache
+      - name: unbound_cache_misses_total
+        path: '{ .data.total.num.cachemiss }'
+        valuetype: counter
+        help: Queries that needed recursion
+      - name: unbound_prefetch_total
+        path: '{ .data.total.num.prefetch }'
+        valuetype: counter
+        help: Cache entries refreshed before expiry
+      - name: unbound_expired_total
+        path: '{ .data.total.num.expired }'
+        valuetype: counter
+        help: Replies served from expired cache entries
+      - name: unbound_recursion_time_avg_seconds
+        path: '{ .data.total.recursion.time.avg }'
+        valuetype: gauge
+        help: Average recursion time
+      - name: unbound_recursion_time_median_seconds
+        path: '{ .data.total.recursion.time.median }'
+        valuetype: gauge
+        help: Median recursion time
+      - name: unbound_uptime_seconds
+        path: '{ .data.time.up }'
+        valuetype: gauge
+        help: Seconds since the resolver started

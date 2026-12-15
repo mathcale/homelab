@@ -1,0 +1,40 @@
+global:
+  scrape_interval: 30s
+  evaluation_interval: 30s
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+  - job_name: loki
+    static_configs:
+      - targets: ["loki:3100"]
+  - job_name: grafana
+    static_configs:
+      - targets: ["grafana:3000"]
+  - job_name: postgres
+    static_configs:
+      - targets: ["postgres-exporter:9187"]
+    relabel_configs:
+      - target_label: instance
+        replacement: postgres
+  - job_name: opnsense-node
+    static_configs:
+      - targets: ["192.168.1.1:9100"]
+  - job_name: opnsense-exporter
+    scrape_timeout: 25s
+    static_configs:
+      - targets: ["opnsense-exporter:8080"]
+  - job_name: opnsense-unbound
+    metrics_path: /probe
+    params:
+      module: [unbound]
+    static_configs:
+      - targets: ["https://OPNsense.internal/api/unbound/diagnostics/stats"]
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - target_label: instance
+        replacement: opnsense
+      - target_label: __address__
+        replacement: json-exporter:7979
