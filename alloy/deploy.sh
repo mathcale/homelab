@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Usage: alloy/deploy.sh <host>...
 # Installs Grafana Alloy on Proxmox guests (by name) or the node itself ("pve"),
-# with common/*.alloy, docker/*.alloy where Docker runs, and hosts/<host>/*.alloy.
+# with common/*.alloy, docker/*.alloy where Docker runs, and hosts/<host>/*.alloy;
+# hosts/<host>/setup.sh, if present, runs as root first.
 set -euo pipefail
 cd "$(dirname "$0")"
 

@@ -4,7 +4,7 @@ set -euo pipefail
 ALLOY_VERSION=1.22.1
 
 if ! dpkg-query -W -f='${Version}' alloy 2>/dev/null | grep -q "^${ALLOY_VERSION}"; then
-  export DEBIAN_FRONTEND=noninteractive
+  export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=l NEEDRESTART_SUSPEND=1
   if [ ! -s /etc/apt/keyrings/grafana.gpg ]; then
     apt-get update -qq
     apt-get install -y -qq ca-certificates curl gpg >/dev/null
@@ -24,6 +24,8 @@ done
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 echo "$CONFIG_B64" | base64 -d | tar -xz -C "$tmp"
+
+[ -f "$tmp/hosts/$HOST/setup.sh" ] && bash "$tmp/hosts/$HOST/setup.sh"
 
 staged="$tmp/etc"
 mkdir -p "$staged"
