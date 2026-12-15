@@ -1,0 +1,68 @@
+loki.relabel "opnsense" {
+  forward_to = []
+
+  rule {
+    source_labels = ["__syslog_message_hostname"]
+    target_label  = "host"
+  }
+
+  rule {
+    source_labels = ["__syslog_message_app_name"]
+    target_label  = "app"
+  }
+
+  rule {
+    source_labels = ["__syslog_message_severity"]
+    target_label  = "level"
+  }
+}
+
+loki.source.syslog "opnsense" {
+  listener {
+    address                = "0.0.0.0:1514"
+    protocol               = "udp"
+    syslog_format          = "rfc5424"
+    use_incoming_timestamp = true
+    udp_queue_size         = 1000
+    labels                 = {
+      job = "opnsense",
+    }
+  }
+
+  relabel_rules = loki.relabel.opnsense.rules
+  forward_to    = [loki.process.opnsense.receiver]
+}
+
+loki.process "opnsense" {
+  forward_to = [loki.write.default.receiver]
+
+  stage.match {
+    selector = "{app=\"filterlog\"}"
+
+    stage.regex {
+      expression = "^[^,]*,[^,]*,[^,]*,(?P<rule>[^,]*),(?P<interface>[^,]*),[^,]*,(?P<action>[^,]*),(?P<dir>[^,]*),4,(?:[^,]*,){7}(?P<proto>[^,]*),[^,]*,(?P<src>[^,]*),(?P<dst>[^,]*)"
+    }
+
+    stage.regex {
+      expression = "^[^,]*,[^,]*,[^,]*,(?P<rule>[^,]*),(?P<interface>[^,]*),[^,]*,(?P<action>[^,]*),(?P<dir>[^,]*),6,(?:[^,]*,){3}(?P<proto>[^,]*),[^,]*,[^,]*,(?P<src>[^,]*),(?P<dst>[^,]*)"
+    }
+
+    stage.regex {
+      expression = ",(?:tcp|udp),(?:\\d+,){1,2}[^,]+,[^,]+,(?P<src_port>\\d+),(?P<dst_port>\\d+)"
+    }
+
+    stage.structured_metadata {
+      values = {
+        rule      = "",
+        interface = "",
+        action    = "",
+        dir       = "",
+        proto     = "",
+        src       = "",
+        dst       = "",
+        src_port  = "",
+        dst_port  = "",
+      }
+    }
+  }
+}

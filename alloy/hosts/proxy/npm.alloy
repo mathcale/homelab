@@ -1,0 +1,148 @@
+local.file_match "npm" {
+  path_targets = [
+    {
+      __path__ = "/home/ubuntu/homelab/nginx-proxy-manager/data/logs/*_access.log",
+      job      = "npm",
+      log_type = "access",
+    },
+    {
+      __path__ = "/home/ubuntu/homelab/nginx-proxy-manager/data/logs/*_error.log",
+      job      = "npm",
+      log_type = "error",
+    },
+  ]
+}
+
+loki.source.file "npm" {
+  targets       = local.file_match.npm.targets
+  tail_from_end = true
+  forward_to    = [loki.process.npm.receiver]
+}
+
+loki.process "npm" {
+  forward_to = [loki.write.default.receiver]
+
+  stage.regex {
+    source     = "filename"
+    expression = "/(?P<proxy_host>[^/]+)_(?:access|error)\\.log$"
+  }
+
+  stage.labels {
+    values = {
+      proxy_host = "",
+    }
+  }
+
+  stage.label_drop {
+    values = ["filename"]
+  }
+
+  stage.match {
+    selector = "{log_type=\"access\"}"
+
+    stage.regex {
+      expression = "^\\[(?P<time>[^\\]]+)\\] (?:(?P<cache>\\S+) (?P<upstream_status>\\S+) )?(?P<status>\\d{3}) - (?P<method>\\S+) (?P<scheme>\\S+) (?P<vhost>\\S+) \"[^\"]*\" \\[Client (?P<client_ip>[^\\]]+)\\] \\[Length (?P<bytes>\\d+)\\](?: \\[Gzip [^\\]]*\\])?(?: \\[Sent-to (?P<upstream>[^\\]]+)\\])?"
+    }
+
+    stage.timestamp {
+      source = "time"
+      format = "02/Jan/2006:15:04:05 -0700"
+    }
+
+    stage.match {
+      selector = "{proxy_host=~\"proxy-host-.+\"}"
+
+      stage.labels {
+        values = {
+          site = "vhost",
+        }
+      }
+    }
+
+    stage.template {
+      source   = "status_class"
+      template = "{{ if .status }}{{ substr 0 1 .status }}xx{{ end }}"
+    }
+
+    stage.labels {
+      values = {
+        status_class = "",
+      }
+    }
+
+    stage.metrics {
+      metric.counter {
+        name              = "requests_total"
+        prefix            = "npm_"
+        description       = "Requests logged by Nginx Proxy Manager"
+        source            = "status"
+        action            = "inc"
+        max_idle_duration = "1h"
+      }
+    }
+
+    stage.label_drop {
+      values = ["status_class"]
+    }
+
+    stage.structured_metadata {
+      values = {
+        status          = "",
+        method          = "",
+        upstream_status = "",
+        upstream        = "",
+        client_ip       = "",
+        bytes           = "",
+      }
+    }
+  }
+
+  stage.match {
+    selector = "{log_type=\"error\"}"
+
+    stage.regex {
+      expression = "^(?P<time>\\d{4}/\\d{2}/\\d{2} \\d{2}:\\d{2}:\\d{2}) \\[(?P<level>\\w+)\\]"
+    }
+
+    stage.regex {
+      expression = "client: (?P<client_ip>[^,]+)"
+    }
+
+    stage.regex {
+      expression = "server: (?P<server>[^,]+)"
+    }
+
+    stage.regex {
+      expression = "upstream: \"(?P<upstream>[^\"]+)\""
+    }
+
+    stage.timestamp {
+      source   = "time"
+      format   = "2006/01/02 15:04:05"
+      location = "UTC"
+    }
+
+    stage.labels {
+      values = {
+        level = "",
+      }
+    }
+
+    stage.match {
+      selector = "{proxy_host=~\"proxy-host-.+\"}"
+
+      stage.labels {
+        values = {
+          site = "server",
+        }
+      }
+    }
+
+    stage.structured_metadata {
+      values = {
+        client_ip = "",
+        upstream  = "",
+      }
+    }
+  }
+}
