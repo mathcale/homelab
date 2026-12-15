@@ -778,29 +778,39 @@
         "minVizHeight": 16,
         "maxVizHeight": 24,
         "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
+          "values": true,
+          "calcs": [],
+          "fields": "/^Value/",
+          "limit": 10
         },
         "legend": {
           "showLegend": false
         }
       },
-      "transformations": [
-        {
-          "id": "sortBy",
-          "options": {}
-        }
-      ],
       "id": 11,
       "gridPos": {
         "h": 10,
         "w": 6,
         "x": 0,
         "y": 15
-      }
+      },
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Value #A",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ]
     },
     {
       "type": "bargauge",
@@ -853,29 +863,39 @@
         "minVizHeight": 16,
         "maxVizHeight": 24,
         "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
+          "values": true,
+          "calcs": [],
+          "fields": "/^Value/",
+          "limit": 10
         },
         "legend": {
           "showLegend": false
         }
       },
-      "transformations": [
-        {
-          "id": "sortBy",
-          "options": {}
-        }
-      ],
       "id": 12,
       "gridPos": {
         "h": 10,
         "w": 6,
         "x": 6,
         "y": 15
-      }
+      },
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Value #A",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ]
     },
     {
       "type": "bargauge",
@@ -928,29 +948,39 @@
         "minVizHeight": 16,
         "maxVizHeight": 24,
         "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
+          "values": true,
+          "calcs": [],
+          "fields": "/^Value/",
+          "limit": 10
         },
         "legend": {
           "showLegend": false
         }
       },
-      "transformations": [
-        {
-          "id": "sortBy",
-          "options": {}
-        }
-      ],
       "id": 13,
       "gridPos": {
         "h": 10,
         "w": 6,
         "x": 12,
         "y": 15
-      }
+      },
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Value #A",
+                "desc": true
+              }
+            ]
+          }
+        }
+      ]
     },
     {
       "type": "bargauge",
@@ -1003,11 +1033,10 @@
         "minVizHeight": 16,
         "maxVizHeight": 24,
         "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
+          "values": true,
+          "calcs": [],
+          "fields": "/^Value/",
+          "limit": 10
         },
         "legend": {
           "showLegend": false
@@ -1015,8 +1044,19 @@
       },
       "transformations": [
         {
-          "id": "sortBy",
+          "id": "merge",
           "options": {}
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Value #A",
+                "desc": true
+              }
+            ]
+          }
         }
       ],
       "id": 14,
