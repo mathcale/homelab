@@ -1,0 +1,1369 @@
+# Homelab alert rules, provisioned into the Grafana folder "Alerts".
+# No contact points or notification policies are provisioned: rules use the default policy.
+# Grafana reads this file only at startup: run `docker restart grafana` after changing it.
+apiVersion: 1
+groups:
+- orgId: 1
+  name: Availability
+  folder: Alerts
+  interval: 1m
+  rules:
+  - uid: homelab-agent-target-down
+    title: Host agent target down
+    condition: C
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        expr: up{job=~"node|alloy|cadvisor|smartctl"}
+        instant: true
+        range: false
+        editorMode: code
+        intervalMs: 60000
+        maxDataPoints: 43200
+        datasource:
+          type: prometheus
+          uid: prometheus
+    - refId: C
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: A
+        datasource:
+          type: __expr__
+          uid: __expr__
+        conditions:
+        - evaluator:
+            type: lt
+            params:
+            - 1
+    noDataState: OK
+    execErrState: Error
+    for: 5m
+    keepFiringFor: 0s
+    isPaused: false
+    labels:
+      severity: critical
+    annotations:
+      summary: '{{ $labels.job }} on {{ $labels.instance }} is down'
+      description: Alloy on {{ $labels.instance }} cannot scrape {{ $labels.job }} for 5 minutes.
+  - uid: homelab-exporter-target-down
+    title: Exporter target down
+    condition: C
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        expr: up{job=~"sonarr|radarr|prowlarr|bazarr|qbittorrent|jellyfin|jellyfin-exporter|opnsense-node|opnsense-exporter|opnsense-unbound"}
+        instant: true
+        range: false
+        editorMode: code
+        intervalMs: 60000
+        maxDataPoints: 43200
+        datasource:
+          type: prometheus
+          uid: prometheus
+    - refId: C
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: A
+        datasource:
+          type: __expr__
+          uid: __expr__
+        conditions:
+        - evaluator:
+            type: lt
+            params:
+            - 1
+    noDataState: OK
+    execErrState: Error
+    for: 5m
+    keepFiringFor: 0s
+    isPaused: false
+    labels:
+      severity: warning
+    annotations:
+      summary: '{{ $labels.job }} exporter on {{ $labels.instance }} is down'
+      description: Prometheus has seen up == 0 for {{ $labels.job }} on {{ $labels.instance }} for 5 minutes.
+  - uid: homelab-host-metrics-stalled
+    title: Host metrics stalled
+    condition: C
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        expr: last_over_time(up{job="node"}[1d]) unless on (instance) up{job="node"}
+        instant: true
+        range: false
+        editorMode: code
+        intervalMs: 60000
+        maxDataPoints: 43200
+        datasource:
+          type: prometheus
+          uid: prometheus
+    - refId: C
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: A
+        datasource:
+          type: __expr__
+          uid: __expr__
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - -1
+    noDataState: OK
+    execErrState: Error
+    for: 5m
+    keepFiringFor: 0s
+    isPaused: false
+    labels:
+      severity: critical
+    annotations:
+      summary: No metrics from {{ $labels.instance }}
+      description: '{{ $labels.instance }} reported node metrics in the last day but has sent none for about 10 minutes. The
+        host, its Alloy agent or remote write to Prometheus is down.'
+  - uid: homelab-no-node-metrics
+    title: No host metrics at all
+    condition: C
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        expr: absent(up{job="node"})
+        instant: true
+        range: false
+        editorMode: code
+        intervalMs: 60000
+        maxDataPoints: 43200
+        datasource:
+          type: prometheus
+          uid: prometheus
+    - refId: C
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: A
+        datasource:
+          type: __expr__
+          uid: __expr__
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 0
+    noDataState: OK
+    execErrState: Error
+    for: 5m
+    keepFiringFor: 0s
+    isPaused: false
+    labels:
+      severity: critical
+    annotations:
+      summary: Prometheus receives no node metrics from any host
+      description: No up{job="node"} series exist. Remote write into Prometheus is broken for every host.
+  - uid: homelab-media-app-unreachable
+    title: Media app unreachable
+    condition: C
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        expr: max by (app, instance) (label_replace({__name__=~"sonarr_system_status|radarr_system_status|prowlarr_system_status|bazarr_system_status|jellyfin_up"},
+          "app", "$1", "__name__", "([a-z]+)_.*"))
+        instant: true
+        range: false
+        editorMode: code
+        intervalMs: 60000
+        maxDataPoints: 43200
+        datasource:
+          type: prometheus
+          uid: prometheus
+    - refId: C
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: A
+        datasource:
+          type: __expr__
+          uid: __expr__
+        conditions:
+        - evaluator:
+            type: lt
+            params:
+            - 1
+    noDataState: OK
+    execErrState: Error
+    for: 10m
+    keepFiringFor: 0s
+    isPaused: false
+    labels:
+      severity: warning
+    annotations:
+      summary: '{{ $labels.app }} is unreachable from its exporter'
+      description: The {{ $labels.app }} exporter on {{ $labels.instance }} is up but cannot reach the application for 10
+        minutes.
+  - uid: homelab-gateway-down
+    title: WAN gateway down
+    condition: C
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        expr: opnsense_gateways_status
+        instant: true
+        range: false
+        editorMode: code
+        intervalMs: 60000
+        maxDataPoints: 43200
+        datasource:
+          type: prometheus
+          uid: prometheus
+    - refId: C
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: A
+        datasource:
+          type: __expr__
+          uid: __expr__
+        conditions:
+        - evaluator:
+            type: lt
+            params:
+            - 1
+    noDataState: OK
+    execErrState: Error
+    for: 3m
+    keepFiringFor: 0s
+    isPaused: false
+    labels:
+      severity: critical
+    annotations:
+      summary: OPNsense gateway {{ $labels.name }} is down
+      description: Gateway {{ $labels.name }} (monitor {{ $labels.address }}) has not been online for 3 minutes.
+  - uid: homelab-gateway-packet-loss
+    title: WAN packet loss high
+    condition: C
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        expr: opnsense_gateways_loss_percentage
+        instant: true
+        range: false
+        editorMode: code
+        intervalMs: 60000
+        maxDataPoints: 43200
+        datasource:
+          type: prometheus
+          uid: prometheus
+    - refId: C
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: A
+        datasource:
+          type: __expr__
+          uid: __expr__
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 10
+    noDataState: OK
+    execErrState: Error
+    for: 10m
+    keepFiringFor: 0s
+    isPaused: false
+    labels:
+      severity: warning
+    annotations:
+      summary: Packet loss on {{ $labels.name }} is {{ printf "%.0f" $values.A.Value }}%
+      description: Gateway {{ $labels.name }} has lost more than 10% of monitor probes for 10 minutes.
+- orgId: 1
+  name: Resources
+  folder: Alerts
+  interval: 1m
+  rules:
+  - uid: homelab-fs-usage-warning
+    title: Filesystem usage high
+    condition: C
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        expr: 100 * (1 - node_filesystem_avail_bytes{fstype!~"tmpfs|devtmpfs|ramfs|overlay|squashfs|nsfs|nfs|nfs4|fuse.*|nullfs|autofs|efivarfs"}
+          / node_filesystem_size_bytes{fstype!~"tmpfs|devtmpfs|ramfs|overlay|squashfs|nsfs|nfs|nfs4|fuse.*|nullfs|autofs|efivarfs"})
+          and on (instance, device, mountpoint) node_filesystem_readonly{fstype!~"tmpfs|devtmpfs|ramfs|overlay|squashfs|nsfs|nfs|nfs4|fuse.*|nullfs|autofs|efivarfs"}
+          == 0
+        instant: true
+        range: false
+        editorMode: code
+        intervalMs: 60000
+        maxDataPoints: 43200
+        datasource:
+          type: prometheus
+          uid: prometheus
+    - refId: C
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: A
+        datasource:
+          type: __expr__
+          uid: __expr__
+        conditions:
+        - evaluator:
+            type: within_range
+            params:
+            - 85
+            - 95
+    noDataState: OK
+    execErrState: Error
+    for: 10m
+    keepFiringFor: 0s
+    isPaused: false
+    labels:
+      severity: warning
+    annotations:
+      summary: '{{ $labels.mountpoint }} on {{ $labels.instance }} is {{ printf "%.0f" $values.A.Value }}% full'
+      description: Filesystem {{ $labels.mountpoint }} ({{ $labels.device }}) on {{ $labels.instance }} is above 85%.
+  - uid: homelab-fs-usage-critical
+    title: Filesystem almost full
+    condition: C
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        expr: 100 * (1 - node_filesystem_avail_bytes{fstype!~"tmpfs|devtmpfs|ramfs|overlay|squashfs|nsfs|nfs|nfs4|fuse.*|nullfs|autofs|efivarfs"}
+          / node_filesystem_size_bytes{fstype!~"tmpfs|devtmpfs|ramfs|overlay|squashfs|nsfs|nfs|nfs4|fuse.*|nullfs|autofs|efivarfs"})
+          and on (instance, device, mountpoint) node_filesystem_readonly{fstype!~"tmpfs|devtmpfs|ramfs|overlay|squashfs|nsfs|nfs|nfs4|fuse.*|nullfs|autofs|efivarfs"}
+          == 0
+        instant: true
+        range: false
+        editorMode: code
+        intervalMs: 60000
+        maxDataPoints: 43200
+        datasource:
+          type: prometheus
+          uid: prometheus
+    - refId: C
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: A
+        datasource:
+          type: __expr__
+          uid: __expr__
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 95
+    noDataState: OK
+    execErrState: Error
+    for: 5m
+    keepFiringFor: 0s
+    isPaused: false
+    labels:
+      severity: critical
+    annotations:
+      summary: '{{ $labels.mountpoint }} on {{ $labels.instance }} is {{ printf "%.0f" $values.A.Value }}% full'
+      description: Filesystem {{ $labels.mountpoint }} ({{ $labels.device }}) on {{ $labels.instance }} is above 95%.
+  - uid: homelab-fs-fill-24h
+    title: Filesystem predicted full in 24h
+    condition: C
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        expr: predict_linear(node_filesystem_avail_bytes{fstype!~"tmpfs|devtmpfs|ramfs|overlay|squashfs|nsfs|nfs|nfs4|fuse.*|nullfs|autofs|efivarfs"}[6h],
+          86400) < 0 and on (instance, device, mountpoint) node_filesystem_avail_bytes{fstype!~"tmpfs|devtmpfs|ramfs|overlay|squashfs|nsfs|nfs|nfs4|fuse.*|nullfs|autofs|efivarfs"}
+          / node_filesystem_size_bytes{fstype!~"tmpfs|devtmpfs|ramfs|overlay|squashfs|nsfs|nfs|nfs4|fuse.*|nullfs|autofs|efivarfs"}
+          < 0.3 and on (instance, device, mountpoint) node_filesystem_readonly{fstype!~"tmpfs|devtmpfs|ramfs|overlay|squashfs|nsfs|nfs|nfs4|fuse.*|nullfs|autofs|efivarfs"}
+          == 0
+        instant: true
+        range: false
+        editorMode: code
+        intervalMs: 60000
+        maxDataPoints: 43200
+        datasource:
+          type: prometheus
+          uid: prometheus
+    - refId: C
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: A
+        datasource:
+          type: __expr__
+          uid: __expr__
+        conditions:
+        - evaluator:
+            type: lt
+            params:
+            - 0
+    noDataState: OK
+    execErrState: Error
+    for: 30m
+    keepFiringFor: 0s
+    isPaused: false
+    labels:
+      severity: warning
+    annotations:
+      summary: '{{ $labels.mountpoint }} on {{ $labels.instance }} will fill within 24 hours'
+      description: At the growth rate of the last 6 hours, {{ $labels.mountpoint }} ({{ $labels.device }}) on {{ $labels.instance
+        }} runs out of space within 24 hours. It has less than 30% free.
+  - uid: homelab-memory-low
+    title: Memory available low
+    condition: C
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        expr: 100 * node_memory_MemAvailable_bytes{job="node"} / node_memory_MemTotal_bytes{job="node"}
+        instant: true
+        range: false
+        editorMode: code
+        intervalMs: 60000
+        maxDataPoints: 43200
+        datasource:
+          type: prometheus
+          uid: prometheus
+    - refId: C
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: A
+        datasource:
+          type: __expr__
+          uid: __expr__
+        conditions:
+        - evaluator:
+            type: lt
+            params:
+            - 10
+    noDataState: OK
+    execErrState: Error
+    for: 10m
+    keepFiringFor: 0s
+    isPaused: false
+    labels:
+      severity: warning
+    annotations:
+      summary: '{{ $labels.instance }} has {{ printf "%.1f" $values.A.Value }}% memory available'
+      description: Available memory on {{ $labels.instance }} has been below 10% for 10 minutes.
+  - uid: homelab-cpu-high
+    title: CPU usage high
+    condition: C
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        expr: 100 * (1 - avg by (instance) (rate(node_cpu_seconds_total{job="node", mode="idle"}[5m])))
+        instant: true
+        range: false
+        editorMode: code
+        intervalMs: 60000
+        maxDataPoints: 43200
+        datasource:
+          type: prometheus
+          uid: prometheus
+    - refId: C
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: A
+        datasource:
+          type: __expr__
+          uid: __expr__
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 90
+    noDataState: OK
+    execErrState: Error
+    for: 15m
+    keepFiringFor: 0s
+    isPaused: false
+    labels:
+      severity: warning
+    annotations:
+      summary: CPU on {{ $labels.instance }} is at {{ printf "%.0f" $values.A.Value }}%
+      description: CPU usage on {{ $labels.instance }} has been above 90% for 15 minutes.
+  - uid: homelab-pve-cpu-temp
+    title: Proxmox CPU temperature high
+    condition: C
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        expr: max by (instance) (node_hwmon_temp_celsius{instance="pve", chip="platform_coretemp_0"})
+        instant: true
+        range: false
+        editorMode: code
+        intervalMs: 60000
+        maxDataPoints: 43200
+        datasource:
+          type: prometheus
+          uid: prometheus
+    - refId: C
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: A
+        datasource:
+          type: __expr__
+          uid: __expr__
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 85
+    noDataState: OK
+    execErrState: Error
+    for: 5m
+    keepFiringFor: 0s
+    isPaused: false
+    labels:
+      severity: warning
+    annotations:
+      summary: pve CPU is at {{ printf "%.0f" $values.A.Value }}C
+      description: The hottest core temperature sensor on {{ $labels.instance }} has been above 85C for 5 minutes.
+- orgId: 1
+  name: Storage
+  folder: Alerts
+  interval: 1m
+  rules:
+  - uid: homelab-nvme-temp
+    title: NVMe temperature high
+    condition: C
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        expr: smartctl_device_temperature{temperature_type="current", device=~"nvme.*"}
+        instant: true
+        range: false
+        editorMode: code
+        intervalMs: 60000
+        maxDataPoints: 43200
+        datasource:
+          type: prometheus
+          uid: prometheus
+    - refId: C
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: A
+        datasource:
+          type: __expr__
+          uid: __expr__
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 70
+    noDataState: OK
+    execErrState: Error
+    for: 10m
+    keepFiringFor: 0s
+    isPaused: false
+    labels:
+      severity: warning
+    annotations:
+      summary: '{{ $labels.device }} on {{ $labels.instance }} is at {{ printf "%.0f" $values.A.Value }}C'
+      description: NVMe {{ $labels.device }} on {{ $labels.instance }} has been above 70C for 10 minutes.
+  - uid: homelab-smart-failed
+    title: SMART health check failed
+    condition: C
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        expr: smartctl_device_smart_status
+        instant: true
+        range: false
+        editorMode: code
+        intervalMs: 60000
+        maxDataPoints: 43200
+        datasource:
+          type: prometheus
+          uid: prometheus
+    - refId: C
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: A
+        datasource:
+          type: __expr__
+          uid: __expr__
+        conditions:
+        - evaluator:
+            type: lt
+            params:
+            - 1
+    noDataState: OK
+    execErrState: Error
+    for: 1m
+    keepFiringFor: 0s
+    isPaused: false
+    labels:
+      severity: critical
+    annotations:
+      summary: SMART reports {{ $labels.device }} on {{ $labels.instance }} as failing
+      description: smartctl overall health for {{ $labels.device }} on {{ $labels.instance }} is FAILED. Back up the disk
+        and plan a replacement.
+  - uid: homelab-nvme-critical-warning
+    title: NVMe critical warning
+    condition: C
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        expr: smartctl_device_critical_warning
+        instant: true
+        range: false
+        editorMode: code
+        intervalMs: 60000
+        maxDataPoints: 43200
+        datasource:
+          type: prometheus
+          uid: prometheus
+    - refId: C
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: A
+        datasource:
+          type: __expr__
+          uid: __expr__
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 0
+    noDataState: OK
+    execErrState: Error
+    for: 1m
+    keepFiringFor: 0s
+    isPaused: false
+    labels:
+      severity: critical
+    annotations:
+      summary: '{{ $labels.device }} on {{ $labels.instance }} raised an NVMe critical warning'
+      description: NVMe critical warning bitmap is {{ $values.A.Value }} on {{ $labels.device }} ({{ $labels.instance }}).
+  - uid: homelab-disk-media-errors
+    title: Disk media errors increasing
+    condition: C
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 3600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        expr: increase(smartctl_device_media_errors[1h]) or sum by (instance, device) (increase(smartctl_device_attribute{attribute_name=~"Reallocated_Sector_Ct|Current_Pending_Sector|Offline_Uncorrectable",
+          attribute_value_type="raw"}[1h]))
+        instant: true
+        range: false
+        editorMode: code
+        intervalMs: 60000
+        maxDataPoints: 43200
+        datasource:
+          type: prometheus
+          uid: prometheus
+    - refId: C
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: A
+        datasource:
+          type: __expr__
+          uid: __expr__
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 0
+    noDataState: OK
+    execErrState: Error
+    for: 0s
+    keepFiringFor: 0s
+    isPaused: false
+    labels:
+      severity: critical
+    annotations:
+      summary: New media errors on {{ $labels.device }} ({{ $labels.instance }})
+      description: '{{ $labels.device }} on {{ $labels.instance }} logged new media errors or reallocated, pending or uncorrectable
+        sectors in the last hour.'
+  - uid: homelab-nvme-wear
+    title: NVMe wear high
+    condition: C
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        expr: smartctl_device_percentage_used
+        instant: true
+        range: false
+        editorMode: code
+        intervalMs: 60000
+        maxDataPoints: 43200
+        datasource:
+          type: prometheus
+          uid: prometheus
+    - refId: C
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: A
+        datasource:
+          type: __expr__
+          uid: __expr__
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 80
+    noDataState: OK
+    execErrState: Error
+    for: 1h
+    keepFiringFor: 0s
+    isPaused: false
+    labels:
+      severity: warning
+    annotations:
+      summary: '{{ $labels.device }} on {{ $labels.instance }} is {{ $values.A.Value }}% worn'
+      description: NVMe {{ $labels.device }} on {{ $labels.instance }} has used more than 80% of its rated endurance.
+- orgId: 1
+  name: Services
+  folder: Alerts
+  interval: 1m
+  rules:
+  - uid: homelab-systemd-unit-failed
+    title: Systemd unit failed
+    condition: C
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        expr: node_systemd_unit_state{state="failed"} == 1
+        instant: true
+        range: false
+        editorMode: code
+        intervalMs: 60000
+        maxDataPoints: 43200
+        datasource:
+          type: prometheus
+          uid: prometheus
+    - refId: C
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: A
+        datasource:
+          type: __expr__
+          uid: __expr__
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 0
+    noDataState: OK
+    execErrState: Error
+    for: 10m
+    keepFiringFor: 0s
+    isPaused: false
+    labels:
+      severity: warning
+    annotations:
+      summary: '{{ $labels.name }} failed on {{ $labels.instance }}'
+      description: systemd unit {{ $labels.name }} on {{ $labels.instance }} has been in the failed state for 10 minutes.
+        Check journalctl -u {{ $labels.name }}.
+  - uid: homelab-container-restarting
+    title: Container restarting
+    condition: C
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 900
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        expr: sum by (instance, name) (changes(container_start_time_seconds{name!=""}[15m])) > 1
+        instant: true
+        range: false
+        editorMode: code
+        intervalMs: 60000
+        maxDataPoints: 43200
+        datasource:
+          type: prometheus
+          uid: prometheus
+    - refId: C
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: A
+        datasource:
+          type: __expr__
+          uid: __expr__
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 1
+    noDataState: OK
+    execErrState: Error
+    for: 5m
+    keepFiringFor: 0s
+    isPaused: false
+    labels:
+      severity: warning
+    annotations:
+      summary: Container {{ $labels.name }} on {{ $labels.instance }} keeps restarting
+      description: '{{ $labels.name }} on {{ $labels.instance }} started {{ $values.A.Value }} times in 15 minutes.'
+  - uid: homelab-container-oom
+    title: Container OOM killed
+    condition: C
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 900
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        expr: sum by (instance, name) (increase(container_oom_events_total{name!=""}[15m])) > 0
+        instant: true
+        range: false
+        editorMode: code
+        intervalMs: 60000
+        maxDataPoints: 43200
+        datasource:
+          type: prometheus
+          uid: prometheus
+    - refId: C
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: A
+        datasource:
+          type: __expr__
+          uid: __expr__
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 0
+    noDataState: OK
+    execErrState: Error
+    for: 0s
+    keepFiringFor: 0s
+    isPaused: false
+    labels:
+      severity: warning
+    annotations:
+      summary: Container {{ $labels.name }} on {{ $labels.instance }} was OOM killed
+      description: The kernel killed a process in {{ $labels.name }} on {{ $labels.instance }} for running out of memory in
+        the last 15 minutes.
+  - uid: homelab-npm-5xx
+    title: Reverse proxy 5xx rate high
+    condition: C
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        expr: sum by (site) (rate(npm_requests_total{status_class="5xx"}[10m])) / sum by (site) (rate(npm_requests_total[10m]))
+          and on (site) sum by (site) (increase(npm_requests_total{status_class="5xx"}[10m])) > 5
+        instant: true
+        range: false
+        editorMode: code
+        intervalMs: 60000
+        maxDataPoints: 43200
+        datasource:
+          type: prometheus
+          uid: prometheus
+    - refId: C
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: A
+        datasource:
+          type: __expr__
+          uid: __expr__
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 0.1
+    noDataState: OK
+    execErrState: Error
+    for: 10m
+    keepFiringFor: 0s
+    isPaused: false
+    labels:
+      severity: warning
+    annotations:
+      summary: '{{ $labels.site }} returns {{ humanizePercentage $values.A.Value }} 5xx'
+      description: More than 10% of requests to {{ $labels.site }} through Nginx Proxy Manager returned 5xx in the last 10
+        minutes (more than 5 errors).
+- orgId: 1
+  name: Monitoring
+  folder: Alerts
+  interval: 1m
+  rules:
+  - uid: homelab-monitoring-down
+    title: Monitoring component down
+    condition: C
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        expr: up{job=~"prometheus|loki|grafana|postgres"}
+        instant: true
+        range: false
+        editorMode: code
+        intervalMs: 60000
+        maxDataPoints: 43200
+        datasource:
+          type: prometheus
+          uid: prometheus
+    - refId: C
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: A
+        datasource:
+          type: __expr__
+          uid: __expr__
+        conditions:
+        - evaluator:
+            type: lt
+            params:
+            - 1
+    noDataState: OK
+    execErrState: Alerting
+    for: 5m
+    keepFiringFor: 0s
+    isPaused: false
+    labels:
+      severity: critical
+    annotations:
+      summary: '{{ $labels.job }} is down'
+      description: Prometheus cannot scrape {{ $labels.job }} ({{ $labels.instance }}) on the docker VM. If Prometheus itself
+        is down this rule fires as an error state.
+  - uid: homelab-postgres-down
+    title: Grafana database down
+    condition: C
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        expr: pg_up
+        instant: true
+        range: false
+        editorMode: code
+        intervalMs: 60000
+        maxDataPoints: 43200
+        datasource:
+          type: prometheus
+          uid: prometheus
+    - refId: C
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: A
+        datasource:
+          type: __expr__
+          uid: __expr__
+        conditions:
+        - evaluator:
+            type: lt
+            params:
+            - 1
+    noDataState: OK
+    execErrState: Error
+    for: 5m
+    keepFiringFor: 0s
+    isPaused: false
+    labels:
+      severity: critical
+    annotations:
+      summary: Postgres for Grafana is unreachable
+      description: postgres-exporter reports pg_up == 0 for {{ $labels.instance }}.
+  - uid: homelab-remote-write-failing
+    title: Metrics remote write failing
+    condition: C
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        expr: sum by (instance) (rate(prometheus_remote_storage_samples_failed_total[10m]))
+        instant: true
+        range: false
+        editorMode: code
+        intervalMs: 60000
+        maxDataPoints: 43200
+        datasource:
+          type: prometheus
+          uid: prometheus
+    - refId: C
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: A
+        datasource:
+          type: __expr__
+          uid: __expr__
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 0
+    noDataState: OK
+    execErrState: Error
+    for: 10m
+    keepFiringFor: 0s
+    isPaused: false
+    labels:
+      severity: warning
+    annotations:
+      summary: Alloy on {{ $labels.instance }} fails to send metrics
+      description: Alloy on {{ $labels.instance }} has failed to remote write samples to Prometheus for 10 minutes.
+  - uid: homelab-log-shipping-failing
+    title: Log shipping failing
+    condition: C
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        expr: sum by (instance) (rate(loki_write_dropped_entries_total[10m]))
+        instant: true
+        range: false
+        editorMode: code
+        intervalMs: 60000
+        maxDataPoints: 43200
+        datasource:
+          type: prometheus
+          uid: prometheus
+    - refId: C
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: A
+        datasource:
+          type: __expr__
+          uid: __expr__
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 0
+    noDataState: OK
+    execErrState: Error
+    for: 10m
+    keepFiringFor: 0s
+    isPaused: false
+    labels:
+      severity: warning
+    annotations:
+      summary: Alloy on {{ $labels.instance }} drops log entries
+      description: Alloy on {{ $labels.instance }} has been dropping log entries bound for Loki for 10 minutes.
+  - uid: homelab-loki-ingestion-stalled
+    title: Loki ingestion stalled
+    condition: C
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 600
+        to: 0
+      datasourceUid: prometheus
+      model:
+        refId: A
+        expr: sum(rate(loki_distributor_lines_received_total[10m]))
+        instant: true
+        range: false
+        editorMode: code
+        intervalMs: 60000
+        maxDataPoints: 43200
+        datasource:
+          type: prometheus
+          uid: prometheus
+    - refId: C
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: A
+        datasource:
+          type: __expr__
+          uid: __expr__
+        conditions:
+        - evaluator:
+            type: lt
+            params:
+            - 0.01
+    noDataState: Alerting
+    execErrState: Error
+    for: 10m
+    keepFiringFor: 0s
+    isPaused: false
+    labels:
+      severity: critical
+    annotations:
+      summary: Loki receives no log lines
+      description: Loki has received almost no log lines for 10 minutes. Check the loki container and the Alloy agents.
+  - uid: homelab-host-logs-stalled
+    title: Host logs stalled
+    condition: C
+    data:
+    - refId: A
+      relativeTimeRange:
+        from: 86400
+        to: 0
+      datasourceUid: loki
+      model:
+        refId: A
+        expr: sum by (host) (count_over_time({job=~"journal|docker"}[1d] offset 30m)) unless sum by (host) (count_over_time({job=~"journal|docker"}[30m]))
+        queryType: instant
+        editorMode: code
+        intervalMs: 60000
+        maxDataPoints: 43200
+        datasource:
+          type: loki
+          uid: loki
+    - refId: C
+      relativeTimeRange:
+        from: 0
+        to: 0
+      datasourceUid: __expr__
+      model:
+        refId: C
+        type: threshold
+        expression: A
+        datasource:
+          type: __expr__
+          uid: __expr__
+        conditions:
+        - evaluator:
+            type: gt
+            params:
+            - 0
+    noDataState: OK
+    execErrState: Error
+    for: 5m
+    keepFiringFor: 0s
+    isPaused: false
+    labels:
+      severity: warning
+    annotations:
+      summary: No logs from {{ $labels.host }} for 30 minutes
+      description: '{{ $labels.host }} sent journal or Docker logs during the last day but none in the last 30 minutes. Check
+        Alloy on that host.'
