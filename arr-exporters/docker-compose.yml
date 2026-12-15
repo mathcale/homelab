@@ -1,0 +1,101 @@
+name: arr-exporters
+
+x-exporter: &exporter
+  restart: unless-stopped
+  read_only: true
+  user: "65534:65534"
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+  networks:
+    - arr
+  labels:
+    com.centurylinklabs.watchtower.enable: "false"
+
+x-exportarr: &exportarr
+  <<: *exporter
+  image: ghcr.io/onedr0p/exportarr:v2.3.0
+
+services:
+  sonarr-exporter:
+    <<: *exportarr
+    container_name: sonarr-exporter
+    command: sonarr
+    environment:
+      PORT: 9707
+      URL: http://sonarr:8989
+      API_KEY: ${SONARR_API_KEY:?}
+      LOG_LEVEL: warn
+    ports:
+      - 127.0.0.1:9707:9707
+
+  radarr-exporter:
+    <<: *exportarr
+    container_name: radarr-exporter
+    command: radarr
+    environment:
+      PORT: 9708
+      URL: http://radarr:7878
+      API_KEY: ${RADARR_API_KEY:?}
+      LOG_LEVEL: warn
+    ports:
+      - 127.0.0.1:9708:9708
+
+  prowlarr-exporter:
+    <<: *exportarr
+    container_name: prowlarr-exporter
+    command: prowlarr
+    environment:
+      PORT: 9709
+      URL: http://prowlarr:9696
+      API_KEY: ${PROWLARR_API_KEY:?}
+      LOG_LEVEL: warn
+    ports:
+      - 127.0.0.1:9709:9709
+
+  bazarr-exporter:
+    <<: *exportarr
+    container_name: bazarr-exporter
+    command: bazarr
+    environment:
+      PORT: 9710
+      URL: http://bazarr:6767
+      API_KEY: ${BAZARR_API_KEY:?}
+      LOG_LEVEL: warn
+    ports:
+      - 127.0.0.1:9710:9710
+
+  qbittorrent-exporter:
+    <<: *exporter
+    image: ghcr.io/martabal/qbittorrent-exporter:v2.0.4
+    container_name: qbittorrent-exporter
+    environment:
+      QBITTORRENT_BASE_URL: http://qbittorrent:8080
+      QBITTORRENT_API_KEY: ${QBITTORRENT_API_KEY:?}
+      EXPORTER_PORT: 9711
+      LOG_LEVEL: WARN
+    ports:
+      - 127.0.0.1:9711:9711
+
+  jellyfin-exporter:
+    <<: *exporter
+    image: rebelcore/jellyfin-exporter:v1.6.1
+    container_name: jellyfin-exporter
+    command:
+      - --web.listen-address=:9594
+      - --collector.storage
+      - --collector.tasks
+      - --collector.transcoding
+    environment:
+      JELLYFIN_ADDRESS: http://jellyfin.home.lan:8096
+      JELLYFIN_TOKEN: ${JELLYFIN_API_KEY:?}
+    networks:
+      - default
+    ports:
+      - 127.0.0.1:9594:9594
+
+networks:
+  arr:
+    name: arr_default
+    external: true

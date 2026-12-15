@@ -1,0 +1,11 @@
+prometheus.scrape "uptimekuma" {
+  targets = [{
+    __address__ = "127.0.0.1:3001",
+    job         = "uptimekuma",
+    instance    = constants.hostname,
+  }]
+  basic_auth {
+    password_file = "/etc/alloy/uptime-kuma.key"
+  }
+  forward_to = [prometheus.remote_write.default.receiver]
+}

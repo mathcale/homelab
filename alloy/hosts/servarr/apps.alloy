@@ -1,0 +1,13 @@
+prometheus.scrape "exporters" {
+  targets = [
+    {__address__ = "127.0.0.1:9707", job = "sonarr", instance = constants.hostname},
+    {__address__ = "127.0.0.1:9708", job = "radarr", instance = constants.hostname},
+    {__address__ = "127.0.0.1:9709", job = "prowlarr", instance = constants.hostname},
+    {__address__ = "127.0.0.1:9710", job = "bazarr", instance = constants.hostname},
+    {__address__ = "127.0.0.1:9711", job = "qbittorrent", instance = constants.hostname},
+    {__address__ = "127.0.0.1:9594", job = "jellyfin-exporter", instance = constants.hostname},
+  ]
+  scrape_interval = "60s"
+  scrape_timeout  = "50s"
+  forward_to      = [prometheus.remote_write.default.receiver]
+}

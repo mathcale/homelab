@@ -1,0 +1,12 @@
+prometheus.scrape "navidrome" {
+  targets = [{
+    __address__ = "127.0.0.1:4533",
+    job         = "navidrome",
+    instance    = constants.hostname,
+  }]
+  basic_auth {
+    username      = "navidrome"
+    password_file = "/etc/alloy/navidrome.password"
+  }
+  forward_to = [prometheus.remote_write.default.receiver]
+}

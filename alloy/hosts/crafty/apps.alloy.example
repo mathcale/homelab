@@ -1,0 +1,14 @@
+prometheus.scrape "crafty" {
+  targets = [{
+    __address__      = "127.0.0.1:8443",
+    __metrics_path__ = "/metrics/servers/4f9c322a-7396-456b-8d3f-65fa0f51ef66",
+    job              = "crafty",
+    instance         = constants.hostname,
+  }]
+  scheme            = "https"
+  bearer_token_file = "/etc/alloy/crafty.token"
+  tls_config {
+    insecure_skip_verify = true
+  }
+  forward_to = [prometheus.remote_write.default.receiver]
+}
