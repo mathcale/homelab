@@ -1,0 +1,46 @@
+{
+  "statusPage": { "slug": "homelab", "title": "Homelab", "description": "Read by Overlook (areas = groups)" },
+  "monitors": [
+    { "area": "Servers", "type": "ping", "name": "pve", "hostname": "pve.home.lan" },
+    { "area": "Servers", "type": "ping", "name": "proxy", "hostname": "proxy.home.lan" },
+    { "area": "Servers", "type": "ping", "name": "vault", "hostname": "vault.home.lan" },
+    { "area": "Servers", "type": "ping", "name": "crafty", "hostname": "crafty.home.lan" },
+    { "area": "Servers", "type": "ping", "name": "servarr", "hostname": "servarr.home.lan" },
+    { "area": "Servers", "type": "ping", "name": "docker", "hostname": "docker.home.lan" },
+    { "area": "Servers", "type": "ping", "name": "homepage", "hostname": "homepage.home.lan" },
+    { "area": "Servers", "type": "ping", "name": "jellyfin", "hostname": "jellyfin.home.lan" },
+    { "area": "Servers", "type": "ping", "name": "homelable", "hostname": "homelable.home.lan" },
+    { "area": "Servers", "type": "ping", "name": "volumio", "hostname": "volumio.home.lan" },
+
+    { "area": "Network", "type": "ping", "name": "OPNsense", "hostname": "192.168.1.1" },
+    { "area": "Network", "type": "dns", "name": "DNS (home.lan)", "hostname": "pve.home.lan", "dns_resolve_server": "192.168.1.1", "port": 53 },
+    { "area": "Network", "type": "dns", "name": "DNS (internet)", "hostname": "github.com", "dns_resolve_server": "192.168.1.1", "port": 53 },
+    { "area": "Network", "type": "ping", "name": "Internet", "hostname": "1.1.1.1" },
+    { "area": "Network", "type": "http", "name": "OPNsense web", "url": "https://opnsense.home.lan", "ignoreTls": true },
+    { "area": "Network", "type": "http", "name": "Nginx Proxy Manager", "url": "https://npm.calegaro.net" },
+    { "area": "Network", "type": "http", "name": "Speedtest Tracker", "url": "https://speedtest.calegaro.net" },
+
+    { "area": "Storage", "type": "port", "name": "vault NFS", "hostname": "vault.home.lan", "port": 2049 },
+    { "area": "Storage", "type": "http", "name": "InfluxDB", "url": "https://influxdb-v2.calegaro.net/health" },
+
+    { "area": "Apps", "type": "http", "name": "Proxmox VE", "url": "https://pve.calegaro.net" },
+    { "area": "Apps", "type": "http", "name": "Portainer (docker)", "url": "https://portainer.calegaro.net/api/system/status" },
+    { "area": "Apps", "type": "http", "name": "Portainer (servarr)", "url": "https://portainer-servarr.calegaro.net/api/system/status" },
+    { "area": "Apps", "type": "http", "name": "Grafana", "url": "https://grafana.calegaro.net/api/health" },
+    { "area": "Apps", "type": "http", "name": "Netdata", "url": "https://netdata-pve.calegaro.net" },
+    { "area": "Apps", "type": "http", "name": "Homepage", "url": "http://homepage.home.lan:3000" },
+    { "area": "Apps", "type": "http", "name": "Homelable", "url": "https://homelable.calegaro.net" },
+    { "area": "Apps", "type": "http", "name": "Overlook", "url": "http://docker.home.lan:8090" },
+    { "area": "Apps", "type": "http", "name": "Jellyfin", "url": "https://jellyfin.calegaro.net/health" },
+    { "area": "Apps", "type": "http", "name": "Navidrome", "url": "https://navidrome.calegaro.net/ping" },
+    { "area": "Apps", "type": "http", "name": "Volumio web", "url": "http://volumio.home.lan" },
+    { "area": "Apps", "type": "http", "name": "Sonarr", "url": "https://sonarr.calegaro.net/ping" },
+    { "area": "Apps", "type": "http", "name": "Radarr", "url": "https://radarr.calegaro.net/ping" },
+    { "area": "Apps", "type": "http", "name": "Prowlarr", "url": "https://prowlarr.calegaro.net/ping" },
+    { "area": "Apps", "type": "http", "name": "qBittorrent", "url": "https://qbittorrent.calegaro.net" },
+    { "area": "Apps", "type": "http", "name": "NZBGet", "url": "https://nzbget.calegaro.net" },
+    { "area": "Apps", "type": "http", "name": "Metube", "url": "https://metube.calegaro.net" },
+    { "area": "Apps", "type": "http", "name": "AM Downloader", "url": "https://amdownloader.calegaro.net" },
+    { "area": "Apps", "type": "http", "name": "Crafty Controller", "url": "https://crafty.calegaro.net" }
+  ]
+}

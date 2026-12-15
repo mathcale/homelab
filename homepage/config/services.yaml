@@ -74,6 +74,26 @@
       widget:
         type: speedtest
         url: https://speedtest.calegaro.net
+  - Homelable:
+      description: Homelab network topology and device inventory
+      href: https://homelable.calegaro.net
+      icon: homelable.png
+      ping: https://homelable.calegaro.net
+      widget:
+        type: customapi
+        url: https://homelable.calegaro.net/api/v1/stats/summary
+        headers:
+          X-API-Key: "{{HOMEPAGE_VAR_HOMELABLE_API_KEY}}"
+        mappings:
+          - field: online
+            label: Online
+            format: number
+          - field: offline
+            label: Offline
+            format: number
+          - field: pending_devices
+            label: Pending
+            format: number
 
 - Monitoring:
   - Grafana:
@@ -105,6 +125,21 @@
       container: influxdb2
       server: local
       ping: https://influxdb-v2.calegaro.net
+  - Uptime Kuma:
+      description: Uptime checks (status page read by Overlook)
+      href: http://uptimekuma.home.lan:3001
+      icon: uptime-kuma.png
+      ping: http://uptimekuma.home.lan:3001
+      widget:
+        type: uptimekuma
+        url: http://uptimekuma.home.lan:3001
+        slug: homelab
+  - Overlook:
+      description: What is wrong in the homelab
+      href: http://docker.home.lan:8090
+      icon: mdi-eye-outline
+      server: local
+      container: overlook
 
 - Media:
   - Navidrome:

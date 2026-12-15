@@ -1,0 +1,67 @@
+# Secrets come from .env beside this file (on the docker VM only, chmod 600)
+sources:
+  uptimekuma:
+    - url: http://uptimekuma.home.lan:3001
+      page: homelab # public status page, groups = Overlook areas
+  proxmox:
+    - url: https://pve.calegaro.net
+      token: overlook@pve!overlook
+      secret: ${PROXMOX_SECRET}
+  grafana:
+    - url: https://grafana.calegaro.net
+      token: ${GRAFANA_TOKEN}
+  prometheus:
+    - url: http://prometheus:9090
+  npm:
+    - url: https://npm.calegaro.net
+      user: ${NPM_USER}
+      password: ${NPM_PASSWORD}
+  portainer:
+    - name: docker
+      url: https://portainer.calegaro.net
+      key: ${PORTAINER_KEY}
+    - name: servarr
+      url: https://portainer-servarr.calegaro.net
+      key: ${PORTAINER_SERVARR_KEY}
+  jellyfin:
+    - url: https://jellyfin.calegaro.net
+      key: ${JELLYFIN_KEY}
+  sonarr:
+    - url: https://sonarr.calegaro.net
+      key: ${SONARR_KEY}
+  radarr:
+    - url: https://radarr.calegaro.net
+      key: ${RADARR_KEY}
+  prowlarr:
+    - url: https://prowlarr.calegaro.net
+      key: ${PROWLARR_KEY}
+  qbittorrent:
+    - url: http://servarr.home.lan:8080
+      key: ${QBITTORRENT_KEY} # qBittorrent 5.2+ API key
+
+# Services Overlook can't read: links only
+apps:
+  - name: OPNsense
+    url: https://opnsense.home.lan
+  - name: NZBGet
+    url: https://nzbget.calegaro.net
+  - name: Navidrome
+    url: https://navidrome.calegaro.net
+  - name: Metube
+    url: https://metube.calegaro.net
+  - name: Crafty Controller
+    url: https://crafty.calegaro.net
+  - name: Volumio
+    url: http://volumio.home.lan
+
+tools:
+  - name: Uptime Kuma
+    url: http://uptimekuma.home.lan:3001
+  - name: Homepage
+    url: http://homepage.home.lan:3000
+  - name: Speedtest Tracker
+    url: https://speedtest.calegaro.net
+  - name: InfluxDB
+    url: https://influxdb-v2.calegaro.net
+  - name: Netdata
+    url: https://netdata-pve.calegaro.net
