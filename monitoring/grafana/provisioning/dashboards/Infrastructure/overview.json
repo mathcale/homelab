@@ -723,7 +723,7 @@
     {
       "type": "table",
       "title": "Hosts",
-      "description": "LXC guests (homepage, homelable, uptimekuma, jellyfin) see the Proxmox host's CPU usage and boot time through lxcfs; use the Proxmox dashboard for their real per-guest CPU and uptime.",
+      "description": "LXC guests (homepage, homelable, jellyfin) see the Proxmox host's CPU usage and boot time through lxcfs; use the Proxmox dashboard for their real per-guest CPU and uptime.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -1117,7 +1117,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "1 - avg by (instance) (rate(node_cpu_seconds_total{job=\"node\",mode=\"idle\",instance!~\"homepage|homelable|uptimekuma|jellyfin\"}[$__rate_interval]))",
+          "expr": "1 - avg by (instance) (rate(node_cpu_seconds_total{job=\"node\",mode=\"idle\",instance!~\"homepage|homelable|jellyfin\"}[$__rate_interval]))",
           "legendFormat": "{{instance}}",
           "range": true,
           "instant": false,

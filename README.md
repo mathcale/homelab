@@ -18,7 +18,6 @@ Proxmox VE 9.2 on `pve.home.lan`.
 | 105 | VM   | servarr  | 192.168.1.55 | Portainer stacks                   | arr (qbittorrent, nzbget, prowlarr, sonarr, radarr, bazarr, deunhealth), metube, navidrome, watchtower, apple-music-downloader* |
 | 106 | VM   | docker   | 192.168.1.56 | Portainer stacks, compose (`~/homelab`) | [`monitoring/`](monitoring/) (prometheus, loki, grafana, postgres, exporters), influxdb-v2, speedtest-tracker, watchtower |
 | 107 | LXC  | jellyfin | 192.168.1.57 | systemd                            | jellyfin                                                                                       |
-| 110 | LXC  | uptimekuma | 192.168.1.59 | systemd (community script)         | uptime-kuma (monitors in [`uptime-kuma/`](uptime-kuma/))                                       |
 
 \* not tracked in this repo.
 

@@ -136,15 +136,6 @@
       container: influxdb2
       server: local
       ping: https://influxdb-v2.calegaro.net
-  - Uptime Kuma:
-      description: Uptime checks
-      href: http://uptimekuma.home.lan:3001
-      icon: uptime-kuma.png
-      ping: http://uptimekuma.home.lan:3001
-      widget:
-        type: uptimekuma
-        url: http://uptimekuma.home.lan:3001
-        slug: homelab
 
 - Media:
   - Navidrome:
