@@ -2613,12 +2613,6 @@
           "showLegend": false
         }
       },
-      "transformations": [
-        {
-          "id": "sortBy",
-          "options": {}
-        }
-      ],
       "id": 35,
       "interval": "1m",
       "gridPos": {
@@ -2845,12 +2839,6 @@
           "showLegend": false
         }
       },
-      "transformations": [
-        {
-          "id": "sortBy",
-          "options": {}
-        }
-      ],
       "id": 39,
       "interval": "1m",
       "gridPos": {

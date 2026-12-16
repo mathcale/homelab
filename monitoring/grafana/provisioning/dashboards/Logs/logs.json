@@ -662,11 +662,10 @@
         "minVizHeight": 16,
         "maxVizHeight": 24,
         "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
+          "values": true,
+          "calcs": [],
+          "fields": "/^Value/",
+          "limit": 10
         },
         "legend": {
           "showLegend": false
@@ -674,8 +673,19 @@
       },
       "transformations": [
         {
-          "id": "sortBy",
+          "id": "merge",
           "options": {}
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "sort": [
+              {
+                "field": "Value #A",
+                "desc": true
+              }
+            ]
+          }
         }
       ],
       "id": 5,
