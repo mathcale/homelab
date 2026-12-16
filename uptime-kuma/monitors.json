@@ -1,5 +1,5 @@
 {
-  "statusPage": { "slug": "homelab", "title": "Homelab", "description": "Read by Overlook (areas = groups)" },
+  "statusPage": { "slug": "homelab", "title": "Homelab", "description": "Areas = groups" },
   "monitors": [
     { "area": "Servers", "type": "ping", "name": "pve", "hostname": "pve.home.lan" },
     { "area": "Servers", "type": "ping", "name": "proxy", "hostname": "proxy.home.lan" },
@@ -30,7 +30,6 @@
     { "area": "Apps", "type": "http", "name": "Netdata", "url": "https://netdata-pve.calegaro.net" },
     { "area": "Apps", "type": "http", "name": "Homepage", "url": "http://homepage.home.lan:3000" },
     { "area": "Apps", "type": "http", "name": "Homelable", "url": "https://homelable.calegaro.net" },
-    { "area": "Apps", "type": "http", "name": "Overlook", "url": "http://docker.home.lan:8090" },
     { "area": "Apps", "type": "http", "name": "Jellyfin", "url": "https://jellyfin.calegaro.net/health" },
     { "area": "Apps", "type": "http", "name": "Navidrome", "url": "https://navidrome.calegaro.net/ping" },
     { "area": "Apps", "type": "http", "name": "Volumio web", "url": "http://volumio.home.lan" },

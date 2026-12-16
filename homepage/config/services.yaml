@@ -137,7 +137,7 @@
       server: local
       ping: https://influxdb-v2.calegaro.net
   - Uptime Kuma:
-      description: Uptime checks (status page read by Overlook)
+      description: Uptime checks
       href: http://uptimekuma.home.lan:3001
       icon: uptime-kuma.png
       ping: http://uptimekuma.home.lan:3001
@@ -145,12 +145,6 @@
         type: uptimekuma
         url: http://uptimekuma.home.lan:3001
         slug: homelab
-  - Overlook:
-      description: What is wrong in the homelab
-      href: http://docker.home.lan:8090
-      icon: mdi-eye-outline
-      server: local
-      container: overlook
 
 - Media:
   - Navidrome:
